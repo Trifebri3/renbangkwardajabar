@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+    .custom-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 #f8fafc;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f8fafc;
+        border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    /* Sundanese Performance Animations: Lumpat, Lempang, Ngorondang */
+    .anim-lumpat {
+        animation: lumpat-run 1.4s infinite ease-in-out;
+    }
+    .anim-lumpat-stride {
+        animation: lumpat-stride 1.6s infinite linear;
+    }
+    .anim-lempang {
+        animation: lempang-walk 2.5s infinite ease-in-out;
+    }
+    .anim-ngorondang {
+        animation: ngorondang-crawl 3.2s infinite ease-in-out;
+    }
+}
+
+@keyframes lumpat-run {
+    0% {
+        transform: scale(1) translateY(0);
+        box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.35);
+    }
+    50% {
+        transform: scale(1.03) translateY(-2px);
+        box-shadow: 0 10px 25px 0 rgba(16, 185, 129, 0.65);
+    }
+    100% {
+        transform: scale(1) translateY(0);
+        box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.35);
+    }
+}
+
+@keyframes lumpat-stride {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(200%);
+    }
+}
+
+@keyframes lempang-walk {
+    0% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-2px);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes ngorondang-crawl {
+    0% {
+        transform: scale(0.98);
+        opacity: 0.9;
+    }
+    50% {
+        transform: scale(1.01);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0.98);
+        opacity: 0.9;
+    }
+}
+
+
