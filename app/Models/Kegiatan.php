@@ -270,7 +270,10 @@ class Kegiatan extends Model
                 'kelurahan_id' => $primaryItem->kelurahan_id,
                 'kelurahan_nama' => $primaryItem->kelurahan_nama,
                 'detail_lokasi' => $primaryItem->detail_lokasi,
-                'tempat' => count($allTempatParts) > 1 ? implode('; ', $allTempatParts) : $primaryItem->tempat,
+                'tempat' => Str::limit(
+                    count($allTempatParts) > 1 ? implode('; ', $allTempatParts) : (string) $primaryItem->tempat,
+                    250
+                ),
             ]);
         }
     }

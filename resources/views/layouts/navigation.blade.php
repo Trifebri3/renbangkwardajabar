@@ -23,6 +23,14 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
+                    <x-nav-link :href="route('new-dashboard')" :active="request()->routeIs('new-dashboard*')">
+                        <svg class="w-4 h-4 mr-1.5 inline-block text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                        </svg>
+                        <span>{{ __('New Dashboard') }}</span>
+                        <span class="ms-1.5 px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-500 text-white">BARU</span>
+                    </x-nav-link>
+
                     @can('perencanaan.view')
                         <div class="inline-flex items-center" x-data="{ dropdownOpen: false }" @click.outside="dropdownOpen = false">
                             <button @click="dropdownOpen = !dropdownOpen" class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium leading-5 transition duration-150 ease-in-out h-full {{ request()->routeIs('perencanaan.*') ? 'border-amber-600 text-amber-900 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300' }}">

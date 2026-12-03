@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\admin\AiSettingController;
 use App\Http\Controllers\admin\ImpersonationController;
 use App\Http\Controllers\admin\RoleController;
 use App\Http\Controllers\admin\UserController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\eksekutif\ExecutiveDashboardController;
 use App\Http\Controllers\monev\KegiatanLaporanController;
 use App\Http\Controllers\monev\MonevDashboardController;
+use App\Http\Controllers\NewDashboardController;
 use App\Http\Controllers\perencanaan\BidangManagementController;
 use App\Http\Controllers\perencanaan\KegiatanController;
 use App\Http\Controllers\perencanaan\PerencanaanDashboardController;
@@ -15,6 +17,14 @@ use App\Http\Controllers\perencanaan\ProgramController;
 use App\Http\Controllers\perencanaan\RekapController;
 use App\Http\Controllers\perencanaan\WilayahController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\renbang\AiAssistantController;
+use App\Http\Controllers\renbang\DashboardBuilderController;
+use App\Http\Controllers\renbang\DatasetController;
+use App\Http\Controllers\renbang\EvaluationController;
+use App\Http\Controllers\renbang\MonitoringController;
+use App\Http\Controllers\renbang\PerencanaanController as RenbangPerencanaanController;
+use App\Http\Controllers\renbang\ReportStudioController;
+use App\Http\Controllers\renbang\RoadmapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,6 +33,10 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // New Dashboard: 1 Tampilan dengan 2 Menu (Monitoring & Evaluasi Laporan) + Export PDF
+    Route::get('/new-dashboard', [NewDashboardController::class, 'index'])->name('new-dashboard');
+    Route::get('/new-dashboard/export-pdf', [NewDashboardController::class, 'exportPdf'])->name('new-dashboard.export-pdf');
 
     // Manajemen Sistem: Roles & Users
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -46,6 +60,81 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/impersonate/{user}', [ImpersonationController::class, 'impersonate'])->name('impersonate');
         Route::post('/impersonate-leave', [ImpersonationController::class, 'leave'])->name('impersonate.leave');
         Route::get('/impersonate-leave', [ImpersonationController::class, 'leave'])->name('impersonate.leave.get');
+
+        // Pengaturan AI / LLM (di Settings Aplikasi Utama)
+        Route::get('/ai-settings', [AiSettingController::class, 'index'])->name('ai-settings.index')->middleware('permission:admin.ai-settings.manage');
+        Route::put('/ai-settings', [AiSettingController::class, 'update'])->name('ai-settings.update')->middleware('permission:admin.ai-settings.manage');
+        Route::post('/ai-settings/test', [AiSettingController::class, 'testConnection'])->name('ai-settings.test')->middleware('permission:admin.ai-settings.manage');
+    });
+
+    // =========================================================================
+    // RENBANG MANAGEMENT CENTER — Dedicated Workspace (Hanya 3 Menu Utama)
+    // =========================================================================
+    Route::prefix('renbang')->name('renbang.')->group(function () {
+        Route::get('/', [MonitoringController::class, 'index'])->name('index');
+
+        // 1. MENU MONITORING
+        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring.index');
+        Route::get('/monitoring/program/{program}', [MonitoringController::class, 'showProgram'])->name('monitoring.program.show');
+        Route::get('/monitoring/kegiatan/{kegiatan}', [MonitoringController::class, 'showKegiatan'])->name('monitoring.kegiatan.show');
+        Route::post('/monitoring/notes', [MonitoringController::class, 'storeNote'])->name('monitoring.notes.store');
+
+        // 2. MENU PERENCANAAN & ROADMAP STUDIO
+        Route::get('/perencanaan', [RenbangPerencanaanController::class, 'index'])->name('perencanaan.index');
+        Route::post('/perencanaan/budget-items', [RenbangPerencanaanController::class, 'storeBudgetItem'])->name('perencanaan.budget.store');
+        Route::delete('/perencanaan/budget-items/{budgetItem}', [RenbangPerencanaanController::class, 'destroyBudgetItem'])->name('perencanaan.budget.destroy');
+
+        Route::post('/roadmaps', [RoadmapController::class, 'store'])->name('roadmaps.store');
+        Route::get('/roadmaps/{roadmap}', [RoadmapController::class, 'show'])->name('roadmaps.show');
+        Route::put('/roadmaps/{roadmap}/layout', [RoadmapController::class, 'updateLayout'])->name('roadmaps.layout.update');
+        Route::post('/roadmaps/{roadmap}/approve', [RoadmapController::class, 'approve'])->name('roadmaps.approve')->middleware('permission:renbang.report.approve');
+        Route::get('/roadmaps/{roadmap}/preview', [RoadmapController::class, 'preview'])->name('roadmaps.preview');
+        Route::get('/roadmaps/{roadmap}/export-pdf', [RoadmapController::class, 'exportPdf'])->name('roadmaps.export-pdf');
+        Route::get('/roadmaps/{roadmap}/export-docx', [RoadmapController::class, 'exportDocx'])->name('roadmaps.export-docx');
+        Route::delete('/roadmaps/{roadmap}', [RoadmapController::class, 'destroy'])->name('roadmaps.destroy');
+        Route::post('/roadmaps/{roadmap}/items', [RoadmapController::class, 'storeItem'])->name('roadmaps.items.store');
+        Route::put('/roadmaps/{roadmap}/items/{item}', [RoadmapController::class, 'updateItem'])->name('roadmaps.items.update');
+        Route::delete('/roadmaps/{roadmap}/items/{item}', [RoadmapController::class, 'destroyItem'])->name('roadmaps.items.destroy');
+
+        // 3. MENU EVALUASI & LAPORAN (Data Management, Analytics, Dashboard Builder, Evaluation, Report Studio, Template Library)
+        Route::get('/evaluasi', [EvaluationController::class, 'index'])->name('evaluasi.index');
+        Route::post('/evaluasi', [EvaluationController::class, 'store'])->name('evaluasi.store');
+        Route::post('/evaluasi/{evaluation}/approve', [EvaluationController::class, 'approve'])->name('evaluasi.approve')->middleware('permission:renbang.report.approve');
+        Route::delete('/evaluasi/{evaluation}', [EvaluationController::class, 'destroy'])->name('evaluasi.destroy');
+
+        // Data Management & Analytics
+        Route::get('/datasets', [DatasetController::class, 'index'])->name('datasets.index');
+        Route::post('/datasets', [DatasetController::class, 'store'])->name('datasets.store');
+        Route::post('/datasets/sample', [DatasetController::class, 'createSample'])->name('datasets.sample');
+        Route::get('/datasets/{dataset}', [DatasetController::class, 'show'])->name('datasets.show');
+        Route::post('/datasets/{dataset}/process', [DatasetController::class, 'process'])->name('datasets.process');
+        Route::get('/datasets/{dataset}/export-excel', [DatasetController::class, 'exportExcel'])->name('datasets.export-excel');
+        Route::delete('/datasets/{dataset}', [DatasetController::class, 'destroy'])->name('datasets.destroy');
+
+        // Custom Dashboard Builder
+        Route::get('/dashboards', [DashboardBuilderController::class, 'index'])->name('dashboards.index');
+        Route::post('/dashboards', [DashboardBuilderController::class, 'store'])->name('dashboards.store');
+        Route::get('/dashboards/{dashboard}', [DashboardBuilderController::class, 'show'])->name('dashboards.show');
+        Route::post('/dashboards/{dashboard}/widgets', [DashboardBuilderController::class, 'addWidget'])->name('dashboards.widgets.store');
+        Route::delete('/dashboards/{dashboard}/widgets/{widgetId}', [DashboardBuilderController::class, 'removeWidget'])->name('dashboards.widgets.destroy');
+        Route::delete('/dashboards/{dashboard}', [DashboardBuilderController::class, 'destroy'])->name('dashboards.destroy');
+
+        // Report Studio & Template Library
+        Route::get('/reports', [ReportStudioController::class, 'index'])->name('reports.index');
+        Route::get('/reports/create', [ReportStudioController::class, 'create'])->name('reports.create');
+        Route::post('/reports', [ReportStudioController::class, 'store'])->name('reports.store');
+        Route::get('/reports/{report}/studio', [ReportStudioController::class, 'edit'])->name('reports.edit');
+        Route::put('/reports/{report}', [ReportStudioController::class, 'update'])->name('reports.update');
+        Route::post('/reports/{report}/approve', [ReportStudioController::class, 'approve'])->name('reports.approve')->middleware('permission:renbang.report.approve');
+        Route::get('/reports/{report}/preview', [ReportStudioController::class, 'preview'])->name('reports.preview');
+        Route::get('/reports/{report}/export-pdf', [ReportStudioController::class, 'exportPdf'])->name('reports.export-pdf');
+        Route::get('/reports/{report}/export-docx', [ReportStudioController::class, 'exportDocx'])->name('reports.export-docx');
+        Route::get('/reports/{report}/export-excel', [ReportStudioController::class, 'exportExcel'])->name('reports.export-excel');
+        Route::delete('/reports/{report}', [ReportStudioController::class, 'destroy'])->name('reports.destroy');
+        Route::post('/templates/{template}/duplicate', [ReportStudioController::class, 'duplicateTemplate'])->name('templates.duplicate');
+
+        // AI Assistant Server-Side Endpoint
+        Route::post('/ai/assist', [AiAssistantController::class, 'assist'])->name('ai.assist');
     });
 
     // Modul Master Perencanaan (Tahunan / Multitahun)

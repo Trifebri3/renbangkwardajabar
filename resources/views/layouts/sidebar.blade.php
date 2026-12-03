@@ -77,6 +77,59 @@
                     </a>
                 @endif
 
+                <!-- RENBANG MANAGEMENT CENTER (WORKSPACE KHUSUS) -->
+                <a href="{{ route('renbang.monitoring.index') }}"
+                   class="flex items-center justify-between px-3 py-2 rounded-lg transition {{ request()->routeIs('renbang.*') ? 'bg-slate-900 text-white font-semibold' : 'bg-teal-50 text-teal-900 hover:bg-teal-100 font-semibold border border-teal-200' }}">
+                    <span class="flex items-center">
+                        <svg class="w-4 h-4 mr-2.5 {{ request()->routeIs('renbang.*') ? 'text-teal-400' : 'text-teal-700' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        <span>RENBANG Center</span>
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-teal-600 text-white">PRO</span>
+                </a>
+
+                <!-- NEW DASHBOARD (BARU) -->
+                <div x-data="{ expanded: {{ request()->routeIs('new-dashboard*') ? 'true' : 'false' }} }" class="space-y-1">
+                    <div class="flex items-center justify-between px-3 py-2 rounded-lg transition {{ request()->routeIs('new-dashboard*') ? 'bg-gray-900 text-white font-semibold' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}">
+                        <a href="{{ route('new-dashboard') }}" class="flex items-center flex-1">
+                            <svg class="w-4 h-4 mr-2.5 {{ request()->routeIs('new-dashboard*') ? 'text-white' : 'text-gray-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                            </svg>
+                            <span>New Dashboard</span>
+                        </a>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase {{ request()->routeIs('new-dashboard*') ? 'bg-emerald-400 text-gray-950' : 'bg-emerald-500 text-white' }}">
+                                BARU
+                            </span>
+                            <button @click.stop="expanded = !expanded" type="button" class="p-0.5 hover:opacity-75 focus:outline-none">
+                                <svg class="w-3.5 h-3.5 transition-transform" :class="{ 'rotate-180': expanded }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submenu: Perencanaan, Monitoring & Evaluasi Laporan -->
+                    <div x-show="expanded" class="pl-7 pr-1 space-y-1 py-1" style="display: {{ request()->routeIs('new-dashboard*') ? 'block' : 'none' }};">
+                        <a href="{{ route('new-dashboard', ['tab' => 'perencanaan']) }}"
+                           class="flex items-center px-2.5 py-1.5 rounded-lg text-xs transition {{ request()->routeIs('new-dashboard*') && request('tab') === 'perencanaan' ? 'text-indigo-700 font-bold bg-indigo-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}">
+                            <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('new-dashboard*') && request('tab') === 'perencanaan' ? 'bg-indigo-600' : 'bg-gray-400' }}"></span>
+                            <span>Perencanaan</span>
+                        </a>
+                        <a href="{{ route('new-dashboard', ['tab' => 'monitoring']) }}"
+                           class="flex items-center px-2.5 py-1.5 rounded-lg text-xs transition {{ request()->routeIs('new-dashboard*') && (request('tab', 'monitoring') === 'monitoring' && request('tab') !== 'perencanaan' && request('tab') !== 'evaluasi') ? 'text-emerald-700 font-bold bg-emerald-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}">
+                            <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('new-dashboard*') && (request('tab', 'monitoring') === 'monitoring' && request('tab') !== 'perencanaan' && request('tab') !== 'evaluasi') ? 'bg-emerald-600' : 'bg-gray-400' }}"></span>
+                            <span>Monitoring</span>
+                        </a>
+                        <a href="{{ route('new-dashboard', ['tab' => 'evaluasi']) }}"
+                           class="flex items-center px-2.5 py-1.5 rounded-lg text-xs transition {{ request()->routeIs('new-dashboard*') && request('tab') === 'evaluasi' ? 'text-amber-700 font-bold bg-amber-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}">
+                            <span class="w-1.5 h-1.5 rounded-full mr-2 {{ request()->routeIs('new-dashboard*') && request('tab') === 'evaluasi' ? 'bg-amber-600' : 'bg-gray-400' }}"></span>
+                            <span>Evaluasi Laporan</span>
+                        </a>
+                    </div>
+                </div>
+
                 @can('dashboard.eksekutif.view')
                     <a href="{{ route('eksekutif.index') }}"
                        class="flex items-center px-3 py-2 rounded-lg transition {{ request()->routeIs('eksekutif.*') ? 'bg-gray-900 text-white font-semibold' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}">
@@ -185,6 +238,16 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
                             <span>Pengguna</span>
+                        </a>
+                    @endif
+
+                    @if(auth()->user()->can('admin.ai-settings.manage') || auth()->user()->hasRole('admin'))
+                        <a href="{{ route('admin.ai-settings.index') }}"
+                           class="flex items-center px-3 py-2 rounded-lg transition {{ request()->routeIs('admin.ai-settings.*') ? 'bg-gray-900 text-white font-semibold' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}">
+                            <svg class="w-4 h-4 mr-2.5 {{ request()->routeIs('admin.ai-settings.*') ? 'text-white' : 'text-gray-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            <span>Pengaturan AI / LLM</span>
                         </a>
                     @endif
                 </div>

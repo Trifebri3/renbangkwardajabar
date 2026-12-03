@@ -94,6 +94,63 @@
                 </h3>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- RENBANG Management Center Workspace -->
+                    <div class="bg-slate-900 text-white rounded-xl p-5 border border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-sm text-white">RENBANG Management Center</h4>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-teal-500 text-slate-950 uppercase tracking-wider">
+                                    WORKSPACE
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                <em>Integrated Data Management, Analytics &amp; Strategic Reporting.</em> Workspace khusus dengan 3 menu utama: Monitoring, Perencanaan &amp; Roadmap Studio, serta Evaluasi, Analitik Data, Dashboard Builder &amp; Report Studio PDF/DOCX + AI Assistant.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
+                            <a href="{{ route('renbang.monitoring.index') }}" class="px-3 py-1.5 bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold rounded-lg transition">
+                                Buka RENBANG Center &rarr;
+                            </a>
+                            <a href="{{ route('renbang.reports.index') }}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition">
+                                Report Studio
+                            </a>
+                            <a href="{{ route('renbang.perencanaan.index', ['section' => 'roadmap']) }}" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition">
+                                Roadmap Studio
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- New Dashboard: Monitoring & Evaluasi Laporan (Fitur Baru) -->
+                    <div class="bg-white rounded-xl p-5 border border-emerald-300 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-sm text-gray-900 flex items-center space-x-1.5">
+                                    <span>New Dashboard</span>
+                                </h4>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500 text-white uppercase tracking-wider">
+                                    BARU
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-600 leading-relaxed">
+                                Tampilan terpadu 1 layar dengan 3 menu: <strong>Perencanaan</strong> (usulan kerja &amp; plafon NPHD), <strong>Monitoring</strong> (pemantauan real-time kegiatan &amp; serapan anggaran), dan <strong>Evaluasi Laporan</strong> (capaian target, kendala, solusi, serta ekspor PDF resmi).
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap items-center gap-2">
+                            <a href="{{ route('new-dashboard', ['tab' => 'perencanaan']) }}" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition">
+                                Menu Perencanaan
+                            </a>
+                            <a href="{{ route('new-dashboard', ['tab' => 'monitoring']) }}" class="px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold rounded-lg transition">
+                                Menu Monitoring
+                            </a>
+                            <a href="{{ route('new-dashboard', ['tab' => 'evaluasi']) }}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
+                                Evaluasi Laporan
+                            </a>
+                            <a href="{{ route('new-dashboard.export-pdf') }}" target="_blank" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition">
+                                Export PDF
+                            </a>
+                        </div>
+                    </div>
+
                     <!-- Modul Perencanaan -->
                     @can('perencanaan.view')
                         <div class="bg-white rounded-xl p-5 border border-gray-200 flex flex-col justify-between">
